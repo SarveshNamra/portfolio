@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown, ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Phone,
   Sun, Moon, Menu, X, Code2, Database, BrainCircuit, Layers3, Terminal,
@@ -64,6 +64,9 @@ function App() {
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const photoCloseRef = useRef(null);
+  const photoTriggerRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -83,6 +86,22 @@ function App() {
     });
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!photoOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    photoCloseRef.current?.focus();
+    const handleEscape = event => {
+      if (event.key === "Escape") setPhotoOpen(false);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = previousOverflow;
+      photoTriggerRef.current?.focus();
+    };
+  }, [photoOpen]);
 
   const toggleTheme = () => setTheme(t => t === "light" ? "dark" : "light");
   const closeMenu = () => setMenuOpen(false);
@@ -135,10 +154,10 @@ function App() {
             </div>
             <div className="hero-art" aria-label="Abstract geometric illustration representing connected software systems">
               <div className="art-label art-label-top">DESIGN × ENGINEERING</div>
-              <div className="hero-photo-frame">
+              <button ref={photoTriggerRef} type="button" className="hero-photo-frame" onClick={() => setPhotoOpen(true)} aria-label="Enlarge photo of Sarvesh Namra" aria-haspopup="dialog">
                 <img src={profilePhoto} alt="Sarvesh Namra" />
                 <span>THE BUILDER / SN</span>
-              </div>
+              </button>
               <div className="orbit orbit-one"/>
               <div className="orbit orbit-two"/>
               <div className="orbit orbit-three"/>
@@ -260,13 +279,17 @@ function App() {
                 {phoneHref ? <a href={phoneHref}><Phone size={17}/> {contact.phone}<ArrowUpRight size={15}/></a> : <div className="contact-pending"><Phone size={17}/> Phone number to be added</div>}
                 <a href={contact.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={15}/></a>
                 <a href={contact.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={15}/></a>
-                {contact.resume && <a href={contact.resume} target="_blank" rel="noreferrer"><Download size={17}/> Download resume <ArrowUpRight size={15}/></a>}
+                {contact.resume && <a href={contact.resumeDownload || contact.resume} download="Sarvesh_Namra_Resume.pdf"><Download size={17}/> Download resume <ArrowUpRight size={15}/></a>}
               </div>
             </div>
             <div className="contact-availability"><span className="status-dot"/> OPEN TO OPPORTUNITIES <span className="availability-line"/></div>
           </div>
         </section>
       </main>
+
+      <AnimatePresence>
+        {photoOpen && <ProfilePhotoModal closeRef={photoCloseRef} onClose={() => setPhotoOpen(false)} />}
+      </AnimatePresence>
 
       <footer className="site-footer section-shell">
         <a className="wordmark" href="#home"><span className="wordmark-mark">S<span>.</span></span><span className="wordmark-name">SARVESH NAMRA</span></a>
@@ -275,6 +298,19 @@ function App() {
         <span className="copyright">© {new Date().getFullYear()} SARVESH NAMRA</span>
       </footer>
     </>
+  );
+}
+
+function ProfilePhotoModal({ closeRef, onClose }) {
+  const reduceMotion = useReducedMotion();
+  const motionTransition = reduceMotion ? { duration: 0 } : { duration: 0.28, ease: "easeOut" };
+  return (
+    <motion.div className="photo-modal" role="dialog" aria-modal="true" aria-label="Enlarged profile photo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={motionTransition} onClick={onClose}>
+      <motion.div className="photo-modal-content" initial={{ scale: reduceMotion ? 1 : 0.88, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: reduceMotion ? 1 : 0.88, opacity: 0 }} transition={motionTransition} onClick={event => event.stopPropagation()}>
+        <button ref={closeRef} type="button" className="photo-modal-close" onClick={onClose} aria-label="Close enlarged photo">×</button>
+        <img src={profilePhoto} alt="Sarvesh Namra" />
+      </motion.div>
+    </motion.div>
   );
 }
 
