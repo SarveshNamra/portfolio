@@ -6,6 +6,6 @@ export const contact = {
   location: "Pune, India",
   github: "https://github.com/SarveshNamra",
   linkedin: "https://www.linkedin.com/in/sarvesh-namra-70443824a/",
-  resume: "https://drive.google.com/file/d/188mG2mmW4ckW9dnAHIhT4yCQHgFhGc9L/view?usp=sharing",
-  resumeDownload: "https://drive.usercontent.google.com/download?id=188mG2mmW4ckW9dnAHIhT4yCQHgFhGc9L&export=download&confirm=t"
+  resume: "https://drive.google.com/file/d/11rkv_e-qfaKd4mT0Ai_G22Y54trRxlaW/view?usp=sharing",
+  resumeDownload: "https://drive.usercontent.google.com/download?id=11rkv_e-qfaKd4mT0Ai_G22Y54trRxlaW&export=download&confirm=t"
 };
