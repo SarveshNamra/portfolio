@@ -57,6 +57,13 @@ const skillGroups = [
   { title: "Tools & AI", icon: BrainCircuit, items: ["Git & GitHub", "Docker", "AWS fundamentals", "FastAPI", "Google Gemini API"] }
 ];
 
+function getResumeDownloadUrl(url) {
+  const driveFileId = url?.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1];
+  return driveFileId
+    ? `https://drive.usercontent.google.com/download?id=${driveFileId}&export=download&confirm=t`
+    : url;
+}
+
 function App() {
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem("portfolio-theme");
@@ -107,6 +114,7 @@ function App() {
   const closeMenu = () => setMenuOpen(false);
   const emailHref = contact.email ? `mailto:${contact.email}` : null;
   const phoneHref = contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, "")}` : null;
+  const resumeDownloadUrl = getResumeDownloadUrl(contact.resume);
 
   return (
     <>
@@ -279,7 +287,7 @@ function App() {
                 {phoneHref ? <a href={phoneHref}><Phone size={17}/> {contact.phone}<ArrowUpRight size={15}/></a> : <div className="contact-pending"><Phone size={17}/> Phone number to be added</div>}
                 <a href={contact.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={15}/></a>
                 <a href={contact.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={15}/></a>
-                {contact.resume && <a href={contact.resumeDownload || contact.resume} download="Sarvesh_Namra_Resume.pdf"><Download size={17}/> Download resume <ArrowUpRight size={15}/></a>}
+                {contact.resume && <a href={resumeDownloadUrl} download="Sarvesh_Namra_Resume.pdf" aria-label="Download Sarvesh Namra resume"><Download size={17}/> Download resume <ArrowUpRight size={15}/></a>}
               </div>
             </div>
             <div className="contact-availability"><span className="status-dot"/> OPEN TO OPPORTUNITIES <span className="availability-line"/></div>
